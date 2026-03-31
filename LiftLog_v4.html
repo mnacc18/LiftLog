@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Lift Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface2: #1c1c1c;
+  --border: #262626;
+  --border2: #333;
+  --text: #f0f0f0;
+  --muted: #666;
+  --muted2: #888;
+  --d1: #a3e635;
+  --d2: #38bdf8;
+  --d3: #e879f9;
+  --d4: #fb923c;
+  --run: #f43f5e;
+  --warm: #fbbf24;
+  --success: #4ade80;
+  --danger: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; }
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* HEADER */
+#header { padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg); }
+.logo { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+.logo span { color: var(--d1); }
+.header-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+/* NAV */
+#nav { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+#nav::-webkit-scrollbar { display: none; }
+.nav-btn { flex-shrink: 0; padding: 10px 12px; background: none; border: none; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--d1); }
+
+/* PAGES */
+#pages { flex: 1; overflow: hidden; position: relative; }
+.page { position: absolute; inset: 0; overflow-y: auto; padding: 14px 14px 30px; display: none; -webkit-overflow-scrolling: touch; }
+.page.active { display: block; }
+
+/* DAY PILLS */
+.day-pills { display: flex; gap: 7px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.day-pills::-webkit-scrollbar { display: none; }
+.day-pill { flex-shrink: 0; padding: 6px 13px; border-radius: 20px; border: 1px solid var(--border2); background: var(--surface); color: var(--muted2); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; cursor: pointer; transition: all 0.15s; }
+.day-pill.active-d1 { background: rgba(163,230,53,0.15); border-color: var(--d1); color: var(--d1); }
+.day-pill.active-d2 { background: rgba(56,189,248,0.15); border-color: var(--d2); color: var(--d2); }
+.day-pill.active-d3 { background: rgba(232,121,249,0.15); border-color: var(--d3); color: var(--d3); }
+.day-pill.active-d4 { background: rgba(251,146,60,0.15); border-color: var(--d4); color: var(--d4); }
+
+/* WORKOUT CARD */
+.workout-card { background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px; }
+.card-header { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; }
+.card-header-d1 { background: rgba(163,230,53,0.1); border-bottom: 1px solid rgba(163,230,53,0.2); }
+.card-header-d2 { background: rgba(56,189,248,0.1); border-bottom: 1px solid rgba(56,189,248,0.2); }
+.card-header-d3 { background: rgba(232,121,249,0.1); border-bottom: 1px solid rgba(232,121,249,0.2); }
+.card-header-d4 { background: rgba(251,146,60,0.1); border-bottom: 1px solid rgba(251,146,60,0.2); }
+.card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.card-title-d1 { color: var(--d1); } .card-title-d2 { color: var(--d2); } .card-title-d3 { color: var(--d3); } .card-title-d4 { color: var(--d4); }
+.card-date { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--muted); }
+
+/* EXERCISE ROW */
+.exercise-row { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.exercise-row:last-child { border-bottom: none; }
+.ex-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+.ex-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.ex-note { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.pr-badge { flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--d1); background: rgba(163,230,53,0.15); border: 1px solid rgba(163,230,53,0.3); padding: 2px 7px; border-radius: 10px; display: none; margin-top: 2px; }
+.sets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.set-group { display: flex; flex-direction: column; gap: 4px; }
+.set-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); }
+.set-label.fail-label { color: #fb923c88; }
+.set-inputs { display: flex; gap: 5px; align-items: center; }
+.set-input { flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; padding: 9px 6px; text-align: center; outline: none; width: 100%; -webkit-appearance: none; }
+.set-input::placeholder { color: #333; font-size: 11px; }
+.set-sep { font-size: 11px; color: var(--muted); }
+.last-session { margin-top: 7px; font-size: 11px; color: var(--muted); font-style: italic; }
+.last-session span { color: var(--muted2); }
+
+/* PLANK ROW */
+.plank-row { display: flex; gap: 8px; }
+.plank-input { flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; padding: 9px 8px; text-align: center; outline: none; -webkit-appearance: none; }
+.plank-input::placeholder { color: #333; font-size: 11px; }
+
+/* LOG BUTTON */
+.log-btn { width: 100%; padding: 14px; background: var(--d1); color: #0a0a0a; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 2px; border: none; border-radius: 10px; cursor: pointer; margin-top: 8px; transition: opacity 0.15s; }
+.log-btn:active { opacity: 0.85; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--success); color: #0a0a0a; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1px; padding: 10px 22px; border-radius: 20px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SECTION TITLE */
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
+
+/* WARM-UP */
+.warmup-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+.warmup-header { padding: 11px 14px; background: rgba(251,191,36,0.1); border-bottom: 1px solid rgba(251,191,36,0.2); display: flex; align-items: center; justify-content: space-between; }
+.warmup-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: var(--warm); }
+.warmup-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; color: var(--warm); background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); padding: 2px 8px; border-radius: 8px; letter-spacing: 0.5px; }
+.warmup-item { padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+.warmup-item:last-child { border-bottom: none; }
+.warmup-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.warmup-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.warmup-detail { font-size: 11px; color: var(--muted2); margin-top: 3px; line-height: 1.4; }
+.warmup-sets { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--warm); font-weight: 700; margin-top: 3px; letter-spacing: 0.5px; }
+.hip-note { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.2); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--muted2); line-height: 1.5; margin-bottom: 12px; }
+.hip-note strong { color: var(--warm); }
+
+/* PROGRESS */
+.progress-day-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.progress-day-tabs::-webkit-scrollbar { display: none; }
+.prog-tab { flex-shrink: 0; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border2); background: var(--surface); color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; cursor: pointer; transition: all 0.15s; }
+.prog-tab.active { background: var(--surface2); border-color: var(--muted); color: var(--text); }
+.ex-progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 10px; }
+.ep-name { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.ep-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 10px; }
+.ep-stat { background: var(--surface2); border-radius: 7px; padding: 8px 5px; text-align: center; }
+.ep-stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; }
+.ep-stat-lbl { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; margin-top: 2px; text-transform: uppercase; }
+.ep-history { display: flex; flex-direction: column; gap: 4px; }
+.ep-hist-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 5px 8px; background: var(--surface2); border-radius: 5px; }
+.ep-hist-date { color: var(--muted); font-family: 'Barlow Condensed', sans-serif; }
+.ep-hist-data { color: var(--text); font-weight: 500; }
+.ep-hist-pr { color: var(--d1); font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; }
+
+/* HISTORY */
+.history-week { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.history-week-header { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+.history-week-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+.history-week-count { font-size: 11px; color: var(--muted); }
+.history-session { padding: 10px 14px; border-top: 1px solid var(--border); }
+.hs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.hs-day { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+.hs-d1{color:var(--d1);} .hs-d2{color:var(--d2);} .hs-d3{color:var(--d3);} .hs-d4{color:var(--d4);} .hs-run{color:var(--run);}
+.hs-date { font-size: 11px; color: var(--muted); }
+.hs-exercises { display: flex; flex-direction: column; gap: 3px; }
+.hs-ex { display: flex; justify-content: space-between; font-size: 11px; }
+.hs-ex-name { color: var(--muted); }
+
+/* RUN PAGE */
+.run-header { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.run-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 2px; color: var(--run); margin-bottom: 2px; }
+.run-subtitle { font-size: 12px; color: var(--muted2); margin-bottom: 12px; }
+.run-goal-bar { background: var(--surface2); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+.run-goal-label { font-size: 11px; color: var(--muted); }
+.run-goal-val { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; color: var(--run); }
+.run-progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.run-progress-fill { height: 100%; background: var(--run); border-radius: 2px; transition: width 0.3s; }
+.run-week-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.run-week-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.run-week-num { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--run); }
+.run-week-label { font-size: 11px; color: var(--muted); }
+.run-week-focus { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--muted2); letter-spacing: 0.5px; }
+.run-session { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.run-session:last-child { border-bottom: none; }
+.run-session-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2); background: none; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.run-session-check.done { background: var(--run); border-color: var(--run); }
+.run-session-check.done::after { content: '✓'; color: white; font-size: 12px; font-weight: 700; }
+.run-session-info { flex: 1; }
+.run-session-type { font-size: 13px; font-weight: 600; color: var(--text); }
+.run-session-desc { font-size: 11px; color: var(--muted2); margin-top: 2px; line-height: 1.4; }
+.run-session-dist { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; color: var(--run); flex-shrink: 0; }
+.run-tips { background: rgba(244,63,94,0.07); border: 1px solid rgba(244,63,94,0.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.run-tips-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--run); margin-bottom: 8px; }
+.run-tip { font-size: 12px; color: var(--muted2); line-height: 1.5; margin-bottom: 4px; padding-left: 12px; position: relative; }
+.run-tip::before { content: '→'; position: absolute; left: 0; color: var(--run); font-size: 11px; }
+.phase-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); margin: 14px 0 8px; text-transform: uppercase; }
+.current-week-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--run); background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.3); padding: 2px 8px; border-radius: 8px; }
+
+/* RUN LOG */
+.run-log-form { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.run-log-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--run); margin-bottom: 12px; }
+.run-log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.run-log-field { display: flex; flex-direction: column; gap: 4px; }
+.run-log-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); }
+.run-log-input { background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; padding: 9px 8px; text-align: center; outline: none; -webkit-appearance: none; width: 100%; }
+.run-log-input::placeholder { color: #333; font-size: 11px; }
+.run-save-btn { width: 100%; padding: 13px; background: var(--run); color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 2px; border: none; border-radius: 8px; cursor: pointer; }
+
+/* INSTALL */
+.install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+.install-title { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 4px; }
+.install-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.install-steps { display: flex; flex-direction: column; gap: 11px; }
+.install-step { display: flex; gap: 11px; align-items: flex-start; }
+.step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; }
+.step-text { font-size: 12px; color: var(--muted2); line-height: 1.5; padding-top: 3px; }
+.step-text strong { color: var(--text); }
+.tip-box { background: rgba(163,230,53,0.07); border: 1px solid rgba(163,230,53,0.2); border-radius: 8px; padding: 11px 13px; font-size: 12px; color: var(--muted2); line-height: 1.5; margin-top: 8px; }
+.tip-box strong { color: var(--d1); }
+
+/* EMPTY */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+/* DATE PICKER */
+.date-picker-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.date-picker-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); flex-shrink: 0; }
+.date-picker-input { flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; padding: 8px 10px; outline: none; -webkit-appearance: none; width: 100%; }
+.date-picker-input:focus { border-color: var(--d1); }
+.date-today-btn { flex-shrink: 0; background: none; border: 1px solid var(--border2); border-radius: 6px; color: var(--muted2); font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.date-today-btn:active { background: var(--surface2); }
+
+/* CALENDAR */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-month-label { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 2px; color: var(--text); }
+.cal-nav-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cal-nav-btn:active { background: var(--surface2); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 16px; }
+.cal-dow { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-align: center; padding: 4px 0; }
+.cal-cell { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; background: var(--surface); border: 1px solid var(--border); transition: transform 0.1s; }
+.cal-cell:active { transform: scale(0.92); }
+.cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-cell.today { border-color: var(--muted2); }
+.cal-cell.future { opacity: 0.3; cursor: default; pointer-events: none; }
+.cal-num { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; color: var(--muted2); line-height: 1; }
+.cal-cell.today .cal-num { color: var(--text); }
+.cal-dots { display: flex; gap: 2px; margin-top: 3px; flex-wrap: wrap; justify-content: center; max-width: 28px; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.dot-d1 { background: var(--d1); }
+.dot-d2 { background: var(--d2); }
+.dot-d3 { background: var(--d3); }
+.dot-d4 { background: var(--d4); }
+.dot-run { background: var(--run); }
+.cal-cell.has-activity { border-color: var(--border2); }
+
+/* LEGEND */
+.cal-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 16px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: var(--muted2); letter-spacing: 0.5px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* STREAK */
+.streak-bar { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.streak-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 11px 8px; text-align: center; }
+.streak-val { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; }
+.streak-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+/* DAY DETAIL */
+.day-detail { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.day-detail-date { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--text); margin-bottom: 10px; }
+.day-detail-session { margin-bottom: 8px; }
+.day-detail-session:last-child { margin-bottom: 0; }
+.dds-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.dds-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dds-title { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; }
+.dds-ex { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+.dds-ex:last-child { border-bottom: none; }
+.dds-ex-name { color: var(--muted); }
+.dds-ex-data { color: var(--muted2); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="logo">LIFT<span>LOG</span></div>
+    <div class="header-sub" id="headerSub">LOADING...</div>
+  </div>
+  <div id="nav">
+    <button class="nav-btn active" onclick="showPage('log',this)">TODAY</button>
+    <button class="nav-btn" onclick="showPage('warmup',this)">WARM-UP</button>
+    <button class="nav-btn" onclick="showPage('run',this)">RUN</button>
+    <button class="nav-btn" onclick="showPage('progress',this)">PROGRESS</button>
+    <button class="nav-btn" onclick="showPage('history',this)">CALENDAR</button>
+    <button class="nav-btn" onclick="showPage('install',this)">+ HOME</button>
+  </div>
+  <div id="pages">
+
+    <!-- LOG -->
+    <div class="page active" id="page-log">
+      <div class="day-pills" id="dayPills"></div>
+      <div class="date-picker-row">
+        <div class="date-picker-label">DATE</div>
+        <input class="date-picker-input" type="date" id="sessionDate">
+        <button class="date-today-btn" onclick="resetToToday()">TODAY</button>
+      </div>
+      <div id="workoutArea"></div>
+      <button class="log-btn" onclick="saveSession()">SAVE WORKOUT</button>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- WARM-UP -->
+    <div class="page" id="page-warmup">
+      <div class="hip-note">
+        <strong>⚡ Hip Priority:</strong> You have a chronic right hip elevation and imbalance from years of hockey. Complete the hip activation section <em>every session</em> before lifting. Focus on feeling the glute medius engage — the goal is symmetric loading before any compound movement.
+      </div>
+
+      <div class="warmup-block">
+        <div class="warmup-header">
+          <div class="warmup-title">GENERAL WARM-UP</div>
+          <div class="warmup-tag">5 MIN</div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🚴</div>
+          <div>
+            <div class="warmup-name">Bike or Treadmill Walk</div>
+            <div class="warmup-detail">Light pace to raise core temp. Not a workout — just wake the body up.</div>
+            <div class="warmup-sets">5 MIN · EASY PACE</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🔄</div>
+          <div>
+            <div class="warmup-name">Hip Circles</div>
+            <div class="warmup-detail">Hands on hips, slow large circles. Feel for any restriction or unevenness between sides.</div>
+            <div class="warmup-sets">10 EACH DIRECTION × BOTH SIDES</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🦵</div>
+          <div>
+            <div class="warmup-name">Leg Swings</div>
+            <div class="warmup-detail">Forward/back then side-to-side. Hold a wall for balance. Loose and controlled — not forced range.</div>
+            <div class="warmup-sets">10 EACH DIRECTION × BOTH LEGS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warmup-block">
+        <div class="warmup-header">
+          <div class="warmup-title">HIP ACTIVATION</div>
+          <div class="warmup-tag">HIP PRIORITY</div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🦀</div>
+          <div>
+            <div class="warmup-name">Banded Clamshells</div>
+            <div class="warmup-detail">Lie on side, knees bent at 45°, band just above knees. Open top knee like a clamshell without rotating the pelvis. Focus on RIGHT side engagement — squeeze at top, slow return. If no band, do bodyweight.</div>
+            <div class="warmup-sets">15 REPS × BOTH SIDES · RIGHT SIDE FIRST</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🌉</div>
+          <div>
+            <div class="warmup-name">Glute Bridge — Single Leg Focus</div>
+            <div class="warmup-detail">Lie on back, feet flat. Drive through heels to lift hips. Do 10 regular, then 5 single-leg each side. Notice if right hip drops — it shouldn't. Hold 2 sec at top.</div>
+            <div class="warmup-sets">10 DOUBLE + 5 EACH SINGLE LEG</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🔻</div>
+          <div>
+            <div class="warmup-name">Hip 90/90 Stretch</div>
+            <div class="warmup-detail">Sit on floor with both legs at 90° angles (one in front, one to side). Tall spine, no leaning. Hold, then switch sides. This targets the hip flexor and external rotator — critical for the elevation imbalance.</div>
+            <div class="warmup-sets">60 SEC EACH SIDE</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🧎</div>
+          <div>
+            <div class="warmup-name">Lateral Band Walks</div>
+            <div class="warmup-detail">Band above knees, slight squat position, step side to side maintaining even hip height. Don't let the stepping-side hip hike. Keep pelvis level throughout. If no band, wide sumo walks.</div>
+            <div class="warmup-sets">10 STEPS EACH DIRECTION × 2 SETS</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">📐</div>
+          <div>
+            <div class="warmup-name">World's Greatest Stretch</div>
+            <div class="warmup-detail">Lunge forward, drop back knee. Place same-side hand on ground, rotate other arm to ceiling. Then reach that arm under your body. Opens hip flexor, thoracic spine, and hip rotators in one move.</div>
+            <div class="warmup-sets">5 REPS × BOTH SIDES · SLOW</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warmup-block">
+        <div class="warmup-header">
+          <div class="warmup-title">POST-WORKOUT STRETCHES</div>
+          <div class="warmup-tag">COOL DOWN</div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🕊️</div>
+          <div>
+            <div class="warmup-name">Pigeon Pose</div>
+            <div class="warmup-detail">From plank, bring one knee forward toward same-side wrist. Lower down, square hips. Breathe. Priority on RIGHT side — hold longer if it feels tighter.</div>
+            <div class="warmup-sets">60–90 SEC EACH SIDE</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🧲</div>
+          <div>
+            <div class="warmup-name">Standing Hip Flexor Stretch</div>
+            <div class="warmup-detail">Kneeling lunge, back knee down. Drive hips slightly forward. Keep torso tall. Squeeze back glute to deepen the stretch. Helps counteract sitting posture and hip elevation.</div>
+            <div class="warmup-sets">45 SEC EACH SIDE</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">💤</div>
+          <div>
+            <div class="warmup-name">Supine Knee-to-Chest</div>
+            <div class="warmup-detail">Lie on back, pull one knee into chest. Keep the other leg flat on the ground. Gently rock side to side. Good for lower back decompression after leg day.</div>
+            <div class="warmup-sets">30 SEC EACH SIDE</div>
+          </div>
+        </div>
+        <div class="warmup-item">
+          <div class="warmup-icon">🌊</div>
+          <div>
+            <div class="warmup-name">Cat-Cow</div>
+            <div class="warmup-detail">On hands and knees. Arch back up (cat), then let belly drop (cow). Slow, rhythmic. Great for spinal mobility and finishing any session.</div>
+            <div class="warmup-sets">10 SLOW REPS</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- RUN -->
+    <div class="page" id="page-run">
+      <div class="run-header">
+        <div class="run-title">HALF MARATHON PLAN</div>
+        <div class="run-subtitle">Goal: October 2026 · Walk/jog base · 26 weeks</div>
+        <div class="run-goal-bar">
+          <div style="flex:1;">
+            <div class="run-goal-label">PLAN PROGRESS</div>
+            <div style="margin-top:6px"><div class="run-progress-bar"><div class="run-progress-fill" id="planProgressBar" style="width:0%"></div></div></div>
+          </div>
+          <div class="run-goal-val" id="planProgressPct" style="margin-left:12px;">0%</div>
+        </div>
+      </div>
+
+      <div class="run-tips">
+        <div class="run-tips-title">YOUR STARTING RULES</div>
+        <div class="run-tip">Run at a pace where you could hold a conversation. If you can't talk, slow down.</div>
+        <div class="run-tip">The run/walk method is not cheating — it's how most half marathon finishers train.</div>
+        <div class="run-tip">Hip warm-up before every run, no exceptions. Your imbalance will show up on longer runs.</div>
+        <div class="run-tip">Run 3× per week max. Your lift days are already demanding — don't stack too much.</div>
+        <div class="run-tip">Rest days matter as much as run days. This is how you stay injury-free to October.</div>
+      </div>
+
+      <div id="todayRunCard"></div>
+      <div id="runStats"></div>
+
+      <div class="run-log-form">
+        <div class="run-log-title">LOG A RUN</div>
+        <div class="run-log-grid">
+          <div class="run-log-field">
+            <div class="run-log-label">DISTANCE (KM)</div>
+            <input class="run-log-input" id="runDist" type="number" inputmode="decimal" placeholder="5.0">
+          </div>
+          <div class="run-log-field">
+            <div class="run-log-label">TIME (MIN)</div>
+            <input class="run-log-input" id="runTime" type="number" inputmode="numeric" placeholder="35">
+          </div>
+          <div class="run-log-field">
+            <div class="run-log-label">FEEL (1–5)</div>
+            <input class="run-log-input" id="runFeel" type="number" inputmode="numeric" placeholder="3" min="1" max="5">
+          </div>
+          <div class="run-log-field">
+            <div class="run-log-label">TYPE</div>
+            <select class="run-log-input" id="runType" style="font-size:12px;">
+              <option value="easy">Easy Run</option>
+              <option value="walkrun">Walk/Run</option>
+              <option value="long">Long Run</option>
+              <option value="tempo">Tempo</option>
+            </select>
+          </div>
+        </div>
+        <button class="run-save-btn" onclick="saveRun()">SAVE RUN</button>
+      </div>
+
+      <div id="runPlanContent"></div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="page" id="page-progress">
+      <div class="progress-day-tabs" id="progressTabs"></div>
+      <div id="progressContent"></div>
+    </div>
+
+    <!-- CALENDAR / HABIT TRACKER -->
+    <div class="page" id="page-history">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="calPrevMonth()">‹</button>
+        <div class="cal-month-label" id="calMonthLabel"></div>
+        <button class="cal-nav-btn" onclick="calNextMonth()">›</button>
+      </div>
+      <div class="streak-bar" id="streakBar"></div>
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot dot-d1"></div>Chest/Tri</div>
+        <div class="legend-item"><div class="legend-dot dot-d2"></div>Back/Bi</div>
+        <div class="legend-item"><div class="legend-dot dot-d3"></div>Legs</div>
+        <div class="legend-item"><div class="legend-dot dot-d4"></div>Shoulders</div>
+        <div class="legend-item"><div class="legend-dot dot-run"></div>Run</div>
+      </div>
+      <div class="cal-grid" id="calDowRow"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="calDayDetail"></div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- INSTALL -->
+    <div class="page" id="page-install">
+      <div class="install-card">
+        <div class="install-title" style="color:var(--d2)">OPTION 1 — SAMSUNG INTERNET</div>
+        <div class="install-sub">Adds a real app icon to your home screen</div>
+        <div class="install-steps">
+          <div class="install-step"><div class="step-num">1</div><div class="step-text">Open this file in <strong>Samsung Internet</strong> browser</div></div>
+          <div class="install-step"><div class="step-num">2</div><div class="step-text">Tap the <strong>menu icon (☰)</strong> at the bottom right</div></div>
+          <div class="install-step"><div class="step-num">3</div><div class="step-text">Tap <strong>"Add page to"</strong> → then <strong>"Home screen"</strong></div></div>
+          <div class="install-step"><div class="step-num">4</div><div class="step-text">Tap <strong>Add</strong> — a LiftLog icon appears on your home screen</div></div>
+        </div>
+      </div>
+      <div class="install-card">
+        <div class="install-title" style="color:var(--d4)">OPTION 2 — BOOKMARK</div>
+        <div class="install-sub">Faster setup, no home screen icon</div>
+        <div class="install-steps">
+          <div class="install-step"><div class="step-num">1</div><div class="step-text">Open in any browser, tap the <strong>star / bookmark icon</strong></div></div>
+          <div class="install-step"><div class="step-num">2</div><div class="step-text">Name it <strong>"Lift Log"</strong> and save to bookmarks bar</div></div>
+        </div>
+      </div>
+      <div class="tip-box"><strong>⚡ Important:</strong> Your data is saved in this browser's storage. Always open in the <strong>same browser</strong> — switching browsers will show an empty app. Samsung Internet recommended.</div>
+      <div style="height:20px"></div>
+    </div>
+
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── DATA ──
+const DAYS = [
+  { id:'d1', label:'DAY 1', title:'CHEST / TRI / SHOULDERS', exercises:[
+    { id:'incline_bench', name:'Incline DB Bench Press', note:'Dumbbells · incline bench' },
+    { id:'shoulder_press', name:'DB Shoulder Press', note:'Dumbbells · seated or standing' },
+    { id:'chest_fly', name:'Chest Fly', note:'Cable or dumbbell' },
+    { id:'tricep_ext', name:'Rope Tricep Extensions', note:'Cable machine' },
+    { id:'bw_dips', name:'Body Weight Dips', note:'Reps only · bodyweight', repsOnly:true },
+  ]},
+  { id:'d2', label:'DAY 2', title:'BACK / BI', exercises:[
+    { id:'pullups', name:'Assisted Pull Ups', note:'Use assist weight' },
+    { id:'cable_row', name:'Cable Row', note:'Cable machine · close grip attachment' },
+    { id:'db_bicep', name:'DB Bicep Curl', note:'Alternating or simultaneous' },
+    { id:'lat_pull', name:'Lat Pulldown', note:'Cable machine · wide grip' },
+    { id:'hammer', name:'Hammer Curls', note:'Neutral grip · targets brachialis' },
+  ]},
+  { id:'d3', label:'DAY 3', title:'LEGS', exercises:[
+    { id:'squat', name:'Squat Machine', note:'Leg Press / Hack Squat / BB Squat' },
+    { id:'leg_ext', name:'Leg Extension', note:'' },
+    { id:'rdl', name:'RDL DB / Barbell', note:'Focus on even hip hinge — no lateral tilt' },
+    { id:'goblet', name:'Goblet Squat', note:'Dumbbell · drives hip mobility' },
+    { id:'calf', name:'Calf Raise', note:'' },
+  ]},
+  { id:'d4', label:'DAY 4', title:'SHOULDERS / ARMS / ABS', exercises:[
+    { id:'lateral', name:'DB Lateral Raise', note:'Control the descent' },
+    { id:'concentration_curl', name:'DB Concentration Curl', note:'Seated · elbow on inner thigh · full squeeze' },
+    { id:'face_pull', name:'Rope Face Pull', note:'Cable · eye height · external rotation' },
+    { id:'skull', name:'Skull Crushers', note:'EZ bar or dumbbells' },
+    { id:'plank', name:'Plank', note:'Seconds held · level hips — watch for right hip drop', plank:true },
+    { id:'vtwist', name:'Russian V Twist', note:'Reps only', repsOnly:true },
+  ]},
+];
+
+// Half marathon plan — 26 weeks, 3 phases
+const RUN_PLAN = [
+  // PHASE 1: Base Building (Weeks 1-8) — walk/run intervals building to continuous 30min
+  { phase:'PHASE 1: BASE BUILDING', weeks:[
+    { week:1, focus:'Walk/Run Intro', sessions:[
+      { type:'Walk/Run', desc:'1 min run, 2 min walk × 8 rounds. Total ~24 min.', dist:'3–4 km' },
+      { type:'Walk/Run', desc:'Repeat Monday session. Focus on breathing.', dist:'3–4 km' },
+      { type:'Easy Walk', desc:'30 min brisk walk. Active recovery.', dist:'3 km' },
+    ]},
+    { week:2, focus:'Build Intervals', sessions:[
+      { type:'Walk/Run', desc:'1.5 min run, 1.5 min walk × 8. Total ~24 min.', dist:'4 km' },
+      { type:'Walk/Run', desc:'Repeat. Notice if hip feels different left vs right.', dist:'4 km' },
+      { type:'Easy Walk/Jog', desc:'20 min easy. Mostly walk, jog when comfortable.', dist:'3 km' },
+    ]},
+    { week:3, focus:'More Running', sessions:[
+      { type:'Walk/Run', desc:'2 min run, 1 min walk × 8. Starting to tip toward more running.', dist:'4–5 km' },
+      { type:'Walk/Run', desc:'Same as Monday. Aim to keep pace even throughout.', dist:'4–5 km' },
+      { type:'Easy Jog', desc:'25 min easy. 90% jog, walk when needed.', dist:'4 km' },
+    ]},
+    { week:4, focus:'Consolidate', sessions:[
+      { type:'Walk/Run', desc:'3 min run, 1 min walk × 6. 24 min total.', dist:'5 km' },
+      { type:'Easy Run', desc:'20 min continuous easy jog. First no-walk run.', dist:'3–4 km' },
+      { type:'Long Walk/Run', desc:'35 min. Mix freely — this is your longest outing yet.', dist:'5 km' },
+    ]},
+    { week:5, focus:'Continuous Running', sessions:[
+      { type:'Easy Run', desc:'25 min continuous. Slow is fine — staying moving matters.', dist:'4 km' },
+      { type:'Easy Run', desc:'25 min. Try to hold the same pace throughout.', dist:'4 km' },
+      { type:'Long Run', desc:'35 min easy. First proper long run. Hip warm-up mandatory.', dist:'5 km' },
+    ]},
+    { week:6, focus:'Build Volume', sessions:[
+      { type:'Easy Run', desc:'30 min easy. You should be able to hold a conversation.', dist:'5 km' },
+      { type:'Easy Run', desc:'25 min steady.', dist:'4 km' },
+      { type:'Long Run', desc:'40 min easy. New longest run.', dist:'6 km' },
+    ]},
+    { week:7, focus:'Strengthen Base', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Easy Run', desc:'30 min. Focus on posture — level hips, no lean.', dist:'5 km' },
+      { type:'Long Run', desc:'45 min easy. Take walk breaks if needed — no ego.', dist:'7 km' },
+    ]},
+    { week:8, focus:'Recovery Week', sessions:[
+      { type:'Easy Run', desc:'25 min easy. Pull back this week intentionally.', dist:'4 km' },
+      { type:'Easy Run', desc:'20 min relaxed.', dist:'3 km' },
+      { type:'Long Run', desc:'35 min easy. Feel the fitness you\'ve built.', dist:'5 km' },
+    ]},
+  ]},
+  // PHASE 2: Build Endurance (Weeks 9-18)
+  { phase:'PHASE 2: ENDURANCE BUILD', weeks:[
+    { week:9, focus:'Push Distance', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Easy Run', desc:'30 min.', dist:'5 km' },
+      { type:'Long Run', desc:'50 min easy. First time past 45.', dist:'8 km' },
+    ]},
+    { week:10, focus:'Add Tempo', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Tempo Run', desc:'5 min warm-up jog, 15 min at comfortably hard pace, 5 min cooldown.', dist:'5 km' },
+      { type:'Long Run', desc:'55 min easy.', dist:'9 km' },
+    ]},
+    { week:11, focus:'10K Territory', sessions:[
+      { type:'Easy Run', desc:'35 min.', dist:'5–6 km' },
+      { type:'Tempo Run', desc:'5 min warm-up, 18 min tempo, 5 min cool.', dist:'5–6 km' },
+      { type:'Long Run', desc:'60 min easy. You\'re in 10K territory now.', dist:'10 km' },
+    ]},
+    { week:12, focus:'Recovery Week', sessions:[
+      { type:'Easy Run', desc:'25 min easy.', dist:'4 km' },
+      { type:'Easy Run', desc:'25 min.', dist:'4 km' },
+      { type:'Long Run', desc:'45 min easy. Recovery week — don\'t push.', dist:'7 km' },
+    ]},
+    { week:13, focus:'Build Past 10K', sessions:[
+      { type:'Easy Run', desc:'35 min.', dist:'6 km' },
+      { type:'Tempo Run', desc:'20 min tempo block.', dist:'6 km' },
+      { type:'Long Run', desc:'65 min easy.', dist:'11 km' },
+    ]},
+    { week:14, focus:'Consistency', sessions:[
+      { type:'Easy Run', desc:'35 min.', dist:'6 km' },
+      { type:'Easy Run', desc:'35 min. Focus on easy, controlled breathing.', dist:'6 km' },
+      { type:'Long Run', desc:'70 min easy.', dist:'12 km' },
+    ]},
+    { week:15, focus:'Halfway Point', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Tempo Run', desc:'25 min tempo.', dist:'7 km' },
+      { type:'Long Run', desc:'75 min easy. Halfway to race day.', dist:'13 km' },
+    ]},
+    { week:16, focus:'Recovery Week', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Easy Run', desc:'30 min.', dist:'5 km' },
+      { type:'Long Run', desc:'55 min easy. Planned rest week.', dist:'9 km' },
+    ]},
+    { week:17, focus:'Push Long Run', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Tempo Run', desc:'25 min tempo.', dist:'7 km' },
+      { type:'Long Run', desc:'80 min easy.', dist:'14 km' },
+    ]},
+    { week:18, focus:'Approach Peak', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Easy Run', desc:'35 min.', dist:'6 km' },
+      { type:'Long Run', desc:'85 min easy.', dist:'15 km' },
+    ]},
+  ]},
+  // PHASE 3: Peak & Taper (Weeks 19-26)
+  { phase:'PHASE 3: PEAK + TAPER', weeks:[
+    { week:19, focus:'Peak Training', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Tempo Run', desc:'30 min tempo.', dist:'8 km' },
+      { type:'Long Run', desc:'90 min easy. Longest run of the plan.', dist:'16 km' },
+    ]},
+    { week:20, focus:'Peak Training', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Tempo Run', desc:'30 min tempo.', dist:'8 km' },
+      { type:'Long Run', desc:'90 min. Match last week — consolidate fitness.', dist:'16 km' },
+    ]},
+    { week:21, focus:'Recovery Week', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Easy Run', desc:'30 min.', dist:'5 km' },
+      { type:'Long Run', desc:'60 min easy. You\'ve done the hard work.', dist:'10 km' },
+    ]},
+    { week:22, focus:'Final Push', sessions:[
+      { type:'Easy Run', desc:'40 min.', dist:'7 km' },
+      { type:'Tempo Run', desc:'25 min tempo.', dist:'7 km' },
+      { type:'Long Run', desc:'80 min easy.', dist:'14 km' },
+    ]},
+    { week:23, focus:'Begin Taper', sessions:[
+      { type:'Easy Run', desc:'35 min easy.', dist:'6 km' },
+      { type:'Easy Run', desc:'30 min.', dist:'5 km' },
+      { type:'Long Run', desc:'70 min easy. Starting to taper — trust the training.', dist:'12 km' },
+    ]},
+    { week:24, focus:'Taper', sessions:[
+      { type:'Easy Run', desc:'30 min easy.', dist:'5 km' },
+      { type:'Easy Run', desc:'25 min.', dist:'4 km' },
+      { type:'Long Run', desc:'60 min easy.', dist:'10 km' },
+    ]},
+    { week:25, focus:'Race Week Prep', sessions:[
+      { type:'Easy Run', desc:'25 min easy shakeout.', dist:'4 km' },
+      { type:'Easy Run', desc:'20 min easy. Legs should feel fresh.', dist:'3 km' },
+      { type:'Easy Run', desc:'15 min easy. Last run before race. Stay loose.', dist:'3 km' },
+    ]},
+    { week:26, focus:'🏁 RACE WEEK', sessions:[
+      { type:'Easy Shakeout', desc:'10–15 min very easy jog, 2 days before race. Loosen up.', dist:'2 km' },
+      { type:'REST', desc:'Day before race — rest, hydrate, sleep early.', dist:'0 km' },
+      { type:'🏁 HALF MARATHON', desc:'Race day. All 26 weeks led here. Trust your training.', dist:'21.1 km' },
+    ]},
+  ]},
+];
+
+let currentDay = 0;
+let currentProgressDay = 0;
+
+function getDB() { try { return JSON.parse(localStorage.getItem('liftlog_v2')||'{}'); } catch(e){ return {}; } }
+function saveDB(db) { localStorage.setItem('liftlog_v2', JSON.stringify(db)); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function fmtDate(str) { if(!str) return ''; const d = new Date(str+'T12:00:00'); return d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}); }
+function getLastSession(dayId) { const db=getDB(); const s=(db.sessions||[]).filter(x=>x.dayId===dayId); return s.length?s[s.length-1]:null; }
+
+function detectTodayDay() {
+  const db=getDB(); const sessions=db.sessions||[];
+  if(!sessions.length) return 0;
+  const last=sessions[sessions.length-1];
+  const lastIdx=DAYS.findIndex(d=>d.id===last.dayId);
+  if(last.date===todayStr()) return lastIdx;
+  return (lastIdx+1)%4;
+}
+
+// ── LOG PAGE ──
+function resetToToday(){
+  document.getElementById('sessionDate').value=todayStr();
+}
+
+function renderLog() {
+  const pillsEl=document.getElementById('dayPills');
+  pillsEl.innerHTML=DAYS.map((d,i)=>`<button class="day-pill ${i===currentDay?'active-'+d.id:''}" onclick="setDay(${i})">${d.label}</button>`).join('');
+  const day=DAYS[currentDay];
+  // Init date picker to today if not set
+  const dateInput=document.getElementById('sessionDate');
+  if(!dateInput.value) dateInput.value=todayStr();
+  const lastSession=getLastSession(day.id);
+  const days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('headerSub').textContent=days[new Date().getDay()]+' · '+day.id.toUpperCase();
+
+  const html=`<div class="workout-card">
+    <div class="card-header card-header-${day.id}">
+      <div class="card-title card-title-${day.id}">${day.title}</div>
+      <div class="card-date">${fmtDate(dateInput.value||todayStr())}</div>
+    </div>
+    ${day.exercises.map(ex=>{
+      const last=lastSession?.exercises?.[ex.id];
+      if(ex.plank) return `
+        <div class="exercise-row">
+          <div class="ex-top"><div><div class="ex-name">${ex.name}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:''}</div></div>
+          <div class="plank-row">
+            <input class="plank-input" id="s1r_${ex.id}" type="number" inputmode="numeric" placeholder="Set 1 — seconds">
+            <input class="plank-input" id="s2r_${ex.id}" type="number" inputmode="numeric" placeholder="Set 2 — seconds">
+          </div>
+          ${last?`<div class="last-session">Last: <span>S1 ${last.s1r||'—'}s · S2 ${last.s2r||'—'}s</span></div>`:''}
+        </div>`;
+      if(ex.repsOnly) return `
+        <div class="exercise-row">
+          <div class="ex-top"><div><div class="ex-name">${ex.name}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:''}</div></div>
+          <div class="sets-row">
+            <div class="set-group"><div class="set-label">SET 1</div><div class="set-inputs"><input class="set-input" id="s1r_${ex.id}" type="number" inputmode="numeric" placeholder="reps" style="max-width:100%"></div></div>
+            <div class="set-group"><div class="set-label fail-label">SET 2 → FAIL</div><div class="set-inputs"><input class="set-input" id="s2r_${ex.id}" type="number" inputmode="numeric" placeholder="fail" style="max-width:100%"></div></div>
+          </div>
+          ${last?`<div class="last-session">Last: <span>S1 ${last.s1r||'—'} · S2 ${last.s2r||'—'}</span></div>`:''}
+        </div>`;
+      return `
+        <div class="exercise-row">
+          <div class="ex-top"><div><div class="ex-name">${ex.name}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:''}</div><div class="pr-badge" id="pr_${ex.id}">PR ★</div></div>
+          <div class="sets-row">
+            <div class="set-group"><div class="set-label">SET 1</div><div class="set-inputs"><input class="set-input" id="s1w_${ex.id}" type="number" inputmode="decimal" placeholder="lbs" oninput="checkPR('${ex.id}')"><span class="set-sep">×</span><input class="set-input" id="s1r_${ex.id}" type="number" inputmode="numeric" placeholder="reps" oninput="checkPR('${ex.id}')"></div></div>
+            <div class="set-group"><div class="set-label fail-label">SET 2 → FAIL</div><div class="set-inputs"><input class="set-input" id="s2w_${ex.id}" type="number" inputmode="decimal" placeholder="lbs" oninput="checkPR('${ex.id}')"><span class="set-sep">×</span><input class="set-input" id="s2r_${ex.id}" type="number" inputmode="numeric" placeholder="fail" oninput="checkPR('${ex.id}')"></div></div>
+          </div>
+          ${last?`<div class="last-session">Last: <span>S1 ${last.s1w||'—'}×${last.s1r||'—'} · S2 ${last.s2w||'—'}×${last.s2r||'—'}</span></div>`:''}
+        </div>`;
+    }).join('')}
+  </div>`;
+  document.getElementById('workoutArea').innerHTML=html;
+}
+
+function setDay(i){ currentDay=i; renderLog(); }
+
+function checkPR(exId){
+  const db=getDB(); const sessions=(db.sessions||[]).filter(s=>s.dayId===DAYS[currentDay].id);
+  const s1w=parseFloat(document.getElementById('s1w_'+exId)?.value)||0;
+  const s2w=parseFloat(document.getElementById('s2w_'+exId)?.value)||0;
+  const maxNow=Math.max(s1w,s2w); if(!maxNow) return;
+  let allPrev=[]; sessions.forEach(s=>{const e=s.exercises?.[exId]; if(e){allPrev.push(parseFloat(e.s1w)||0,parseFloat(e.s2w)||0);}});
+  const maxPrev=allPrev.length?Math.max(...allPrev):0;
+  const badge=document.getElementById('pr_'+exId);
+  if(badge) badge.style.display=maxNow>maxPrev?'block':'none';
+}
+
+function saveSession(){
+  const day=DAYS[currentDay]; const exercises={}; let hasData=false;
+  day.exercises.forEach(ex=>{
+    const s1w=document.getElementById('s1w_'+ex.id)?.value||'';
+    const s1r=document.getElementById('s1r_'+ex.id)?.value||'';
+    const s2w=document.getElementById('s2w_'+ex.id)?.value||'';
+    const s2r=document.getElementById('s2r_'+ex.id)?.value||'';
+    if(s1w||s1r||s2w||s2r) hasData=true;
+    exercises[ex.id]={s1w,s1r,s2w,s2r};
+  });
+  if(!hasData){ showToast('⚠ Enter at least one set'); return; }
+  const sessionDate=document.getElementById('sessionDate').value||todayStr();
+  const db=getDB(); if(!db.sessions) db.sessions=[];
+  const filtered=db.sessions.filter(s=>!(s.date===sessionDate&&s.dayId===day.id));
+  filtered.push({date:sessionDate,dayId:day.id,exercises});
+  db.sessions=filtered; saveDB(db);
+  showToast('✓ Workout saved!');
+  setTimeout(()=>{ currentDay=(currentDay+1)%4; document.getElementById('sessionDate').value=todayStr(); renderLog(); },800);
+}
+
+// ── RUN PAGE ──
+function getCurrentWeekAndSession(){
+  const db=getDB(); const runChecks=db.runChecks||{};
+  const allWeeks=RUN_PLAN.flatMap(p=>p.weeks);
+  for(let i=0;i<allWeeks.length;i++){
+    const w=allWeeks[i];
+    for(let si=0;si<w.sessions.length;si++){
+      if(!runChecks[`w${w.week}_s${si}`]) return {week:w,weekIdx:i,sessionIdx:si,session:w.sessions[si]};
+    }
+  }
+  return null; // all done
+}
+
+function renderRun(){
+  const db=getDB(); const runs=db.runs||[]; const runChecks=db.runChecks||{};
+  let totalSessions=0; RUN_PLAN.forEach(p=>p.weeks.forEach(w=>totalSessions+=w.sessions.length));
+  const done=Object.keys(runChecks).filter(k=>runChecks[k]).length;
+  const pct=Math.round((done/totalSessions)*100);
+  document.getElementById('planProgressBar').style.width=pct+'%';
+  document.getElementById('planProgressPct').textContent=pct+'%';
+
+  // TODAY'S RUN prompt
+  const next=getCurrentWeekAndSession();
+  let todayHtml='';
+  if(next){
+    const s=next.session; const w=next.week;
+    const key=`w${w.week}_s${next.sessionIdx}`;
+    // Pace guidance based on type
+    const paceGuide={
+      'Easy Run':    {label:'EASY PACE',    color:'var(--d1)',  desc:'Conversational — you should be able to speak full sentences. If you\'re breathing too hard to talk, slow down. This is not a race.'},
+      'Walk/Run':    {label:'WALK/RUN',     color:'var(--d2)',  desc:'Run intervals at easy effort, walk intervals as full recovery. Don\'t jog the walk portions — actually walk. This method builds aerobic base safely.'},
+      'Easy Walk':   {label:'WALK PACE',    color:'var(--d2)',  desc:'Brisk walking pace. Active recovery — keep moving but let the body absorb the previous session.'},
+      'Easy Walk/Jog':{label:'EASY',        color:'var(--d2)',  desc:'Mostly walking, jog whenever it feels natural. No pressure.'},
+      'Easy Jog':    {label:'EASY PACE',    color:'var(--d1)',  desc:'Comfortable jog. Slow enough to hold a conversation.'},
+      'Long Run':    {label:'LONG RUN PACE',color:'var(--warm)',desc:'60–90 sec per km SLOWER than you think you need to go. Long runs build aerobic engine — speed is irrelevant. If in doubt, go slower.'},
+      'Tempo Run':   {label:'TEMPO PACE',   color:'var(--run)', desc:'Comfortably hard — you can speak 3–4 words but not full sentences. Sustained effort for the tempo block only. Not a sprint.'},
+      'Easy Shakeout':{label:'VERY EASY',   color:'var(--d2)',  desc:'Extremely easy jog. Loosen the legs, nothing more.'},
+      'REST':        {label:'REST DAY',     color:'var(--muted)',desc:'Do nothing. Stretch if you want. Sleep well.'},
+      '🏁 HALF MARATHON':{label:'RACE DAY', color:'var(--run)', desc:'Start conservative — first 10K should feel easy. The race starts at 15K. Trust your training.'},
+    };
+    const pg=paceGuide[s.type]||{label:'EASY',color:'var(--d1)',desc:'Keep it comfortable and controlled.'};
+    todayHtml=`<div class="today-run-card" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;">
+      <div style="padding:10px 14px;background:rgba(244,63,94,0.12);border-bottom:1px solid rgba(244,63,94,0.2);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--run)">NEXT UP · WEEK ${w.week}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--run);background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);padding:2px 8px;border-radius:8px;">${w.focus}</div>
+      </div>
+      <div style="padding:14px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px;">
+          <div>
+            <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:3px;">${s.type}</div>
+            <div style="font-size:12px;color:var(--muted2);line-height:1.5;">${s.desc}</div>
+          </div>
+          <div style="flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--run);white-space:nowrap;">${s.dist}</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;color:${pg.color};margin-bottom:4px;">${pg.label}</div>
+          <div style="font-size:12px;color:var(--muted2);line-height:1.5;">${pg.desc}</div>
+        </div>
+        <div style="background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);border-radius:7px;padding:9px 12px;margin-bottom:12px;font-size:11px;color:var(--muted2);">
+          <span style="color:var(--warm);font-weight:700;">⚡ HIP REMINDER:</span> Complete hip activation warm-up before heading out. Clamshells + glute bridges minimum.
+        </div>
+        <button onclick="markNextDone('${key}')" style="width:100%;padding:12px;background:var(--run);color:white;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;letter-spacing:2px;border:none;border-radius:8px;cursor:pointer;">MARK AS DONE</button>
+      </div>
+    </div>`;
+  } else {
+    todayHtml=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;margin-bottom:14px;"><div style="font-size:28px;margin-bottom:8px;">🏅</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;letter-spacing:1px;color:var(--d1);margin-bottom:4px;">PLAN COMPLETE</div><div style="font-size:12px;color:var(--muted);">You finished all 26 weeks. Race day is yours.</div></div>`;
+  }
+  document.getElementById('todayRunCard').innerHTML=todayHtml;
+
+  // Run stats summary
+  const totalKm=runs.reduce((a,r)=>a+(parseFloat(r.dist)||0),0);
+  const totalRuns=runs.length;
+  const avgFeel=runs.length?Math.round(runs.reduce((a,r)=>a+(parseFloat(r.feel)||0),0)/runs.length*10)/10:0;
+  document.getElementById('runStats').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--run);">${totalRuns}</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;">Runs Logged</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--run);">${totalKm.toFixed(1)}<span style="font-size:11px;">km</span></div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;">Total Distance</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:${avgFeel>=4?'var(--d1)':avgFeel>=3?'var(--warm)':'var(--run)'};">${avgFeel||'—'}</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;">Avg Feel</div>
+      </div>
+    </div>`;
+
+  // Plan weeks
+  let planHtml='';
+  RUN_PLAN.forEach(phase=>{
+    planHtml+=`<div class="phase-label">${phase.phase}</div>`;
+    phase.weeks.forEach(w=>{
+      const weekDone=w.sessions.filter((_,si)=>runChecks[`w${w.week}_s${si}`]).length;
+      const allWeeks=RUN_PLAN.flatMap(p=>p.weeks);
+      const prevWeek=allWeeks.find(pw=>pw.week===w.week-1);
+      const prevDone=prevWeek?prevWeek.sessions.every((_,si)=>runChecks[`w${prevWeek.week}_s${si}`]):true;
+      const isCurrent=weekDone<w.sessions.length&&prevDone;
+      const isComplete=weekDone===w.sessions.length;
+      planHtml+=`<div class="run-week-card" style="${isComplete?'opacity:0.55':''}">
+        <div class="run-week-header">
+          <div><div class="run-week-num" style="${isComplete?'color:var(--muted)':''}">WEEK ${w.week} ${isComplete?'✓':''}</div><div class="run-week-focus">${w.focus}</div></div>
+          ${isCurrent?'<div class="current-week-badge">UP NEXT</div>':`<div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--muted)">${weekDone}/${w.sessions.length}</div>`}
+        </div>
+        ${w.sessions.map((s,si)=>{
+          const key=`w${w.week}_s${si}`;
+          const isDone=!!runChecks[key];
+          return `<div class="run-session">
+            <div class="run-session-check ${isDone?'done':''}" onclick="toggleRunCheck('${key}')"></div>
+            <div class="run-session-info">
+              <div class="run-session-type" style="${isDone?'text-decoration:line-through;color:var(--muted)':''}">${s.type}</div>
+              <div class="run-session-desc">${s.desc}</div>
+            </div>
+            <div class="run-session-dist">${s.dist}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    });
+  });
+  document.getElementById('runPlanContent').innerHTML=planHtml;
+}
+
+function markNextDone(key){
+  const db=getDB(); if(!db.runChecks) db.runChecks={};
+  db.runChecks[key]=true; saveDB(db);
+  showToast('✓ Run complete!');
+  renderRun();
+}
+
+function toggleRunCheck(key){
+  const db=getDB(); if(!db.runChecks) db.runChecks={};
+  db.runChecks[key]=!db.runChecks[key]; saveDB(db); renderRun();
+}
+
+function saveRun(){
+  const dist=document.getElementById('runDist').value;
+  const time=document.getElementById('runTime').value;
+  const feel=document.getElementById('runFeel').value;
+  const type=document.getElementById('runType').value;
+  if(!dist&&!time){ showToast('⚠ Enter distance or time'); return; }
+  const db=getDB(); if(!db.runs) db.runs=[];
+  db.runs.push({date:todayStr(),dist,time,feel,type});
+  saveDB(db);
+  document.getElementById('runDist').value='';
+  document.getElementById('runTime').value='';
+  document.getElementById('runFeel').value='';
+  showToast('✓ Run logged!');
+}
+
+// ── PROGRESS PAGE ──
+function renderProgress(){
+  const tabsEl=document.getElementById('progressTabs');
+  tabsEl.innerHTML=DAYS.map((d,i)=>`<button class="prog-tab ${i===currentProgressDay?'active':''}" onclick="setProgressDay(${i})">${d.label}</button>`).join('');
+  const day=DAYS[currentProgressDay];
+  const db=getDB(); const sessions=(db.sessions||[]).filter(s=>s.dayId===day.id);
+  const contentEl=document.getElementById('progressContent');
+  if(!sessions.length){ contentEl.innerHTML=`<div class="empty-state"><div class="empty-icon">📊</div>No data yet for ${day.label}.<br>Complete a session first.</div>`; return; }
+  const html=day.exercises.map(ex=>{
+    const history=sessions.map(s=>{
+      const e=s.exercises?.[ex.id]; if(!e) return null;
+      const maxW=Math.max(parseFloat(e.s1w)||0,parseFloat(e.s2w)||0);
+      const maxR=Math.max(parseFloat(e.s1r)||0,parseFloat(e.s2r)||0);
+      return {date:s.date,s1w:e.s1w,s1r:e.s1r,s2w:e.s2w,s2r:e.s2r,maxW,maxR};
+    }).filter(Boolean);
+    if(!history.length) return '';
+    const prWeight=Math.max(...history.map(h=>h.maxW));
+    const prReps=Math.max(...history.map(h=>h.maxR));
+    const allW=history.map(h=>h.maxW).filter(w=>w>0);
+    const trend=allW.length>=2?(allW[allW.length-1]>allW[0]?'↑':allW[allW.length-1]<allW[0]?'↓':'→'):'—';
+    const recent=history.slice(-4).reverse();
+    const isPlank=ex.plank; const isRepsOnly=ex.repsOnly;
+    return `<div class="ex-progress-card">
+      <div class="ep-name">${ex.name}</div>
+      <div class="ep-stats">
+        ${!isPlank&&!isRepsOnly?`<div class="ep-stat"><div class="ep-stat-val">${prWeight>0?prWeight+'<span style="font-size:10px">lb</span>':'—'}</div><div class="ep-stat-lbl">Best Weight</div></div>`:''}
+        <div class="ep-stat"><div class="ep-stat-val">${prReps>0?prReps+(isPlank?'<span style="font-size:10px">s</span>':''):'—'}</div><div class="ep-stat-lbl">${isPlank?'Best Hold':'Best Reps'}</div></div>
+        <div class="ep-stat"><div class="ep-stat-val" style="color:${trend==='↑'?'var(--d1)':trend==='↓'?'var(--danger)':'var(--muted)'}">${trend}</div><div class="ep-stat-lbl">Trend</div></div>
+      </div>
+      <div class="ep-history">
+        ${recent.map((h,i)=>`<div class="ep-hist-row">
+          <span class="ep-hist-date">${fmtDate(h.date)}</span>
+          <span class="ep-hist-data">${isPlank?`S1 ${h.s1r||'—'}s · S2 ${h.s2r||'—'}s`:isRepsOnly?`S1 ${h.s1r||'—'} · S2 ${h.s2r||'—'}`:`S1 ${h.s1w||'—'}×${h.s1r||'—'} · S2 ${h.s2w||'—'}×${h.s2r||'—'}`}</span>
+          ${!isPlank&&!isRepsOnly&&h.maxW===prWeight&&h.maxW>0&&i===0?'<span class="ep-hist-pr">PR</span>':''}
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  contentEl.innerHTML=html||`<div class="empty-state">No data yet.</div>`;
+}
+
+function setProgressDay(i){ currentProgressDay=i; renderProgress(); }
+
+// ── CALENDAR STATE ──
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = null;
+
+function calPrevMonth(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNextMonth(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+function renderCalendar(){
+  const db=getDB();
+  const sessions=db.sessions||[];
+  const runs=db.runs||[];
+  const today=todayStr();
+
+  // Build activity map: date -> [dayIds + 'run']
+  const activityMap={};
+  sessions.forEach(s=>{
+    if(!activityMap[s.date]) activityMap[s.date]=[];
+    if(!activityMap[s.date].includes(s.dayId)) activityMap[s.date].push(s.dayId);
+  });
+  runs.forEach(r=>{
+    if(!activityMap[r.date]) activityMap[r.date]=[];
+    if(!activityMap[r.date].includes('run')) activityMap[r.date].push('run');
+  });
+
+  // Streak calc
+  const sortedDates=[...new Set([...sessions.map(s=>s.date),...runs.map(r=>r.date)])].sort();
+  let currentStreak=0,longestStreak=0,tmp=0,prev=null;
+  sortedDates.forEach(d=>{
+    if(prev){
+      const diff=(new Date(d+'T12:00:00')-new Date(prev+'T12:00:00'))/(1000*60*60*24);
+      tmp = diff<=2 ? tmp+1 : 1;
+    } else { tmp=1; }
+    if(tmp>longestStreak) longestStreak=tmp;
+    prev=d;
+  });
+  // current streak: count back from today
+  if(sortedDates.length){
+    let checkDate=new Date(today+'T12:00:00');
+    currentStreak=0;
+    while(true){
+      const ds=checkDate.toISOString().split('T')[0];
+      if(activityMap[ds]){ currentStreak++; checkDate.setDate(checkDate.getDate()-1); }
+      else if(currentStreak===0 && ds<today){ checkDate.setDate(checkDate.getDate()-1); if(checkDate.toISOString().split('T')[0]<sortedDates[0]) break; }
+      else break;
+    }
+  }
+  const totalDays=Object.keys(activityMap).length;
+
+  document.getElementById('streakBar').innerHTML=`
+    <div class="streak-stat"><div class="streak-val" style="color:var(--d1)">${currentStreak}</div><div class="streak-lbl">Day Streak</div></div>
+    <div class="streak-stat"><div class="streak-val" style="color:var(--warm)">${longestStreak}</div><div class="streak-lbl">Best Streak</div></div>
+    <div class="streak-stat"><div class="streak-val" style="color:var(--d2)">${totalDays}</div><div class="streak-lbl">Active Days</div></div>`;
+
+  // Month label
+  const monthNames=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  document.getElementById('calMonthLabel').textContent=monthNames[calMonth]+' '+calYear;
+
+  // DOW headers
+  const dowEl=document.getElementById('calDowRow');
+  dowEl.innerHTML=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  // Build calendar grid
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const todayDate=new Date(today+'T12:00:00');
+
+  let cells='';
+  for(let i=0;i<firstDay;i++) cells+=`<div class="cal-cell empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cellDate=new Date(dateStr+'T12:00:00');
+    const isToday=dateStr===today;
+    const isFuture=cellDate>todayDate;
+    const acts=activityMap[dateStr]||[];
+    const isSelected=dateStr===selectedCalDate;
+    const hasActivity=acts.length>0;
+    const dotColorMap={d1:'dot-d1',d2:'dot-d2',d3:'dot-d3',d4:'dot-d4',run:'dot-run'};
+    const dots=acts.map(a=>`<div class="cal-dot ${dotColorMap[a]||''}"></div>`).join('');
+    cells+=`<div class="cal-cell ${isToday?'today':''} ${isFuture?'future':''} ${hasActivity?'has-activity':''}"
+      style="${isSelected?'border-color:var(--d1);background:rgba(163,230,53,0.08)':''}"
+      onclick="selectCalDate('${dateStr}')">
+      <div class="cal-num">${d}</div>
+      ${dots?`<div class="cal-dots">${dots}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML=cells;
+
+  // Show detail for selected date
+  if(selectedCalDate) renderDayDetail(selectedCalDate,activityMap);
+  else document.getElementById('calDayDetail').innerHTML='';
+}
+
+function selectCalDate(dateStr){
+  const db=getDB();
+  const acts=(db.sessions||[]).filter(s=>s.date===dateStr).concat((db.runs||[]).filter(r=>r.date===dateStr));
+  if(!acts.length && selectedCalDate===dateStr){ selectedCalDate=null; renderCalendar(); return; }
+  selectedCalDate = selectedCalDate===dateStr ? null : dateStr;
+  renderCalendar();
+}
+
+function renderDayDetail(dateStr,activityMap){
+  const db=getDB();
+  const daySessions=(db.sessions||[]).filter(s=>s.date===dateStr);
+  const dayRuns=(db.runs||[]).filter(r=>r.date===dateStr);
+  if(!daySessions.length&&!dayRuns.length){ document.getElementById('calDayDetail').innerHTML=''; return; }
+  const d=new Date(dateStr+'T12:00:00');
+  const label=d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+  const dotMap={d1:'var(--d1)',d2:'var(--d2)',d3:'var(--d3)',d4:'var(--d4)'};
+  let html=`<div class="day-detail"><div class="day-detail-date">${label.toUpperCase()}</div>`;
+  daySessions.forEach(s=>{
+    const day=DAYS.find(d=>d.id===s.dayId); if(!day) return;
+    html+=`<div class="day-detail-session">
+      <div class="dds-header"><div class="dds-dot" style="background:${dotMap[day.id]||'#fff'}"></div><div class="dds-title" style="color:${dotMap[day.id]}">${day.label} · ${day.title}</div></div>
+      ${day.exercises.map(ex=>{
+        const e=s.exercises?.[ex.id]; if(!e||(!e.s1w&&!e.s1r&&!e.s2w&&!e.s2r)) return '';
+        const data=ex.plank?`${e.s1r||'—'}s / ${e.s2r||'—'}s`:ex.repsOnly?`${e.s1r||'—'} / ${e.s2r||'—'} reps`:`S1 ${e.s1w||'—'}×${e.s1r||'—'} · S2 ${e.s2w||'—'}×${e.s2r||'—'}`;
+        return `<div class="dds-ex"><span class="dds-ex-name">${ex.name}</span><span class="dds-ex-data">${data}</span></div>`;
+      }).join('')}
+    </div>`;
+  });
+  dayRuns.forEach(r=>{
+    html+=`<div class="day-detail-session">
+      <div class="dds-header"><div class="dds-dot" style="background:var(--run)"></div><div class="dds-title" style="color:var(--run)">🏃 ${r.type||'RUN'}</div></div>
+      <div class="dds-ex"><span class="dds-ex-name">Distance</span><span class="dds-ex-data">${r.dist||'—'} km</span></div>
+      <div class="dds-ex"><span class="dds-ex-name">Time</span><span class="dds-ex-data">${r.time||'—'} min</span></div>
+      ${r.feel?`<div class="dds-ex"><span class="dds-ex-name">Feel</span><span class="dds-ex-data">${r.feel}/5</span></div>`:''}
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('calDayDetail').innerHTML=html;
+}
+
+// ── NAV ──
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='progress') renderProgress();
+  if(name==='history'){ calYear=new Date().getFullYear(); calMonth=new Date().getMonth(); renderCalendar(); }
+  if(name==='run') renderRun();
+}
+
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+// ── INIT ──
+currentDay=detectTodayDay();
+renderLog();
+</script>
+</body>
+</html>
